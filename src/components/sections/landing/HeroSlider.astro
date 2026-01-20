@@ -1,0 +1,221 @@
+---
+// Import the necessary dependencies
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+// Define props from Astro
+const { blogPosts } = Astro.props;
+
+// Define TypeScript interface for props
+interface Props {
+  blogPosts: CollectionEntry<"blog">[];
+}
+---
+
+<!-- Hero Slider Section -->
+<section class="mx-auto max-w-[85rem] px-4 py-14 sm:px-6 lg:px-8 2xl:max-w-full">
+  <div class="relative overflow-hidden rounded-2xl">
+    <!-- Slider Container -->
+    <div class="slider-container">
+      <div class="slider-wrapper flex transition-transform duration-500 ease-in-out">
+        {blogPosts.map((post, index) => (
+          <div class="slider-item min-w-full flex-shrink-0">
+            <div class="relative h-[500px] md:h-[600px]">
+              <!-- Background Image -->
+              <Image
+                src={post.data.cardImage}
+                alt={post.data.cardImageAlt}
+                class="absolute inset-0 h-full w-full object-cover"
+                loading={index === 0 ? "eager" : "lazy"}
+                format="avif"
+                quality={index === 0 ? 90 : 80}
+                widths={[640, 768, 1024, 1280, 1536]}
+                sizes="(max-width: 640px) 640px, (max-width: 768px) 768px, (max-width: 1024px) 1024px, (max-width: 1280px) 1280px, 1536px"
+                decoding={index === 0 ? "sync" : "async"}
+                fetchpriority={index === 0 ? "high" : "low"}
+              />
+              <!-- Overlay -->
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+              <!-- Content -->
+              <div class="absolute bottom-0 left-0 right-0 p-8 md:p-12 lg:p-16">
+                <div class="mx-auto max-w-4xl">
+                  <div class="mb-4 flex flex-wrap gap-2">
+                    {post.data.tags?.map((tag: string) => (
+                      <span class="rounded-full bg-yellow-500/20 px-3 py-1 text-sm font-medium text-yellow-400 backdrop-blur-sm">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <h2 class="mb-4 text-3xl font-bold text-white md:text-4xl lg:text-5xl">
+                    {post.data.title}
+                  </h2>
+                  <p class="mb-6 text-lg text-gray-200 md:text-xl">
+                    {post.data.description}
+                  </p>
+                  <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3">
+                      <Image
+                        src={post.data.authorImage}
+                        alt={post.data.authorImageAlt}
+                        class="h-12 w-12 rounded-full object-cover"
+                        loading="lazy"
+                        format="avif"
+                        width={48}
+                        height={48}
+                        quality={70}
+                      />
+                      <div>
+                        <p class="font-semibold text-white">{post.data.author}</p>
+                        <p class="text-sm text-gray-300">
+                          {new Date(post.data.pubDate).toLocaleDateString('en-US', { 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="ml-auto">
+                      <a
+                        href={`/blog/${post.id.replace('en/', '')}`}
+                        class="inline-flex items-center gap-2 rounded-full bg-yellow-500 px-6 py-3 font-semibold text-neutral-900 transition hover:bg-yellow-400"
+                      >
+                        Read More
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Navigation Buttons (solo mostrar si hay más de 1 post) -->
+    {blogPosts.length > 1 && (
+      <>
+        <button
+          class="slider-prev absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/20 p-3 backdrop-blur-sm transition hover:bg-white/30"
+          aria-label="Previous slide"
+        >
+          <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <button
+          class="slider-next absolute right-4 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/20 p-3 backdrop-blur-sm transition hover:bg-white/30"
+          aria-label="Next slide"
+        >
+          <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </>
+    )}
+
+    <!-- Dots Indicator (solo mostrar si hay más de 1 post) -->
+    {blogPosts.length > 1 && (
+      <div class="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+        {blogPosts.map((_, index) => (
+          <button
+            class={`slider-dot h-2 w-2 rounded-full transition ${index === 0 ? 'bg-yellow-500 w-8' : 'bg-white/50'}`}
+            data-index={index}
+            aria-label={`Go to slide ${index + 1}`}
+          ></button>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  function initSlider() {
+    const wrapper = document.querySelector('.slider-wrapper') as HTMLElement;
+    const prevBtn = document.querySelector('.slider-prev') as HTMLButtonElement;
+    const nextBtn = document.querySelector('.slider-next') as HTMLButtonElement;
+    const dots = document.querySelectorAll('.slider-dot') as NodeListOf<HTMLButtonElement>;
+    
+    if (!wrapper || !prevBtn || !nextBtn || dots.length === 0) {
+      return;
+    }
+    
+    let currentIndex = 0;
+    const totalSlides = dots.length;
+    let autoPlayInterval: number;
+    
+    function updateSlider() {
+      wrapper.style.transform = `translateX(-${currentIndex * 100}%)`;
+      
+      dots.forEach((dot, index) => {
+        if (index === currentIndex) {
+          dot.classList.add('bg-yellow-500', 'w-8');
+          dot.classList.remove('bg-white/50', 'w-2');
+        } else {
+          dot.classList.remove('bg-yellow-500', 'w-8');
+          dot.classList.add('bg-white/50', 'w-2');
+        }
+      });
+    }
+    
+    const nextSlide = () => {
+      currentIndex = (currentIndex + 1) % totalSlides;
+      updateSlider();
+    };
+    
+    const prevSlide = () => {
+      currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+      updateSlider();
+    };
+    
+    const startAutoPlay = () => {
+      autoPlayInterval = window.setInterval(nextSlide, 5000);
+    };
+    
+    const stopAutoPlay = () => {
+      if (autoPlayInterval) {
+        clearInterval(autoPlayInterval);
+      }
+    };
+    
+    prevBtn.addEventListener('click', () => {
+      prevSlide();
+      stopAutoPlay();
+      startAutoPlay();
+    });
+    
+    nextBtn.addEventListener('click', () => {
+      nextSlide();
+      stopAutoPlay();
+      startAutoPlay();
+    });
+    
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        currentIndex = parseInt(dot.dataset.index || '0');
+        updateSlider();
+        stopAutoPlay();
+        startAutoPlay();
+      });
+    });
+    
+    const sliderContainer = document.querySelector('.slider-container');
+    if (sliderContainer) {
+      sliderContainer.addEventListener('mouseenter', stopAutoPlay);
+      sliderContainer.addEventListener('mouseleave', startAutoPlay);
+    }
+    
+    startAutoPlay();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSlider);
+  } else {
+    initSlider();
+  }
+  
+  document.addEventListener('astro:page-load', initSlider);
+</script>
